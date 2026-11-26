@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ABDO NET</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0d1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ABDO NET">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d1a;--card:rgba(255,255,255,.05);--border:rgba(255,255,255,.1);--gold:#f59e0b;--we:#6b2c91;--we2:#a855f7;--voda:#e60000;--voda2:#ff5a5a;--active:#6b2c91}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden}
+.bg-glow{position:fixed;width:300px;height:300px;border-radius:50%;filter:blur(110px);opacity:.35;z-index:-1;top:-80px;right:-80px;background:var(--active);transition:.6s}
+.auth-screen{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at top,#1e1b4b,#0b0d1a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;transition:.5s}
+.auth-screen.hide{opacity:0;pointer-events:none}
+.brand-logo{width:100px;height:100px;border-radius:26px;border:2px solid var(--gold);object-fit:cover;margin-bottom:12px;background:#111}
+.brand-title{font-size:34px;font-weight:900;letter-spacing:2px;color:var(--gold)}
+.brand-sub{color:#94a3b8;font-size:13px;margin-bottom:26px}
+.glass-box{width:100%;max-width:380px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:26px;padding:26px 22px}
+.glass-box h2{font-size:20px;margin-bottom:4px}.glass-box p{font-size:13px;color:#94a3b8;margin-bottom:18px}
+.inp-wrap{background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:16px;padding:4px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.inp-wrap input{width:100%;background:none;border:none;color:#fff;font-size:15px;padding:10px 0;outline:none;user-select:text}
+.btn-gold{width:100%;padding:14px;border:none;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#000;font-size:16px;font-weight:800;cursor:pointer;margin-top:6px}
+.btn-gold:active{transform:scale(.97)}
+.btn-line{width:100%;padding:12px;border:1px solid var(--border);border-radius:14px;background:none;color:#cbd5e1;font-size:14px;cursor:pointer;margin-top:8px}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px}
+.user-info{display:flex;align-items:center;gap:12px}
+.av-wrap{position:relative;flex:none;cursor:pointer}
+.av-box{width:46px;height:46px;border-radius:14px;border:1.5px solid var(--gold);overflow:hidden;background:#1e293b}
+.av-box img,.av-box svg{width:100%;height:100%;object-fit:cover;display:block}
+.av-cam{position:absolute;bottom:-5px;left:-5px;width:19px;height:19px;border-radius:50%;background:var(--gold);color:#000;font-size:10px;display:flex;align-items:center;justify-content:center;border:2px solid #0d1021}
+.av-head{animation:avBob 2.8s ease-in-out infinite;transform-origin:50% 90%}
+.av-eye{transform-box:fill-box;transform-origin:center;animation:avBlink 4s infinite}
+.av-hand{transform-box:fill-box;transform-origin:50% 100%;animation:avWave 2.4s ease-in-out infinite}
+.av-brow{animation:avBrow 4s ease-in-out infinite}
+.av-mouth{transform-box:fill-box;transform-origin:50% 0;animation:avTalk 3s ease-in-out infinite}
+@keyframes avBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(1.2deg)}}
+@keyframes avBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes avWave{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+@keyframes avBrow{0%,60%,100%{transform:translateY(0)}70%,80%{transform:translateY(-1.6px)}}
+@keyframes avTalk{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.8)}}
+.up-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:14px;margin-bottom:8px;font-size:14px;color:var(--gold);cursor:pointer}
+.up-btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px}
+#installPill{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;z-index:1100;display:none;align-items:center;gap:6px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#000;border-radius:30px;padding:4px 6px 4px 14px;box-shadow:0 8px 28px rgba(0,0,0,.5);font-weight:800;font-size:14px;white-space:nowrap}
+#installPill button{border:none;background:none;cursor:pointer;font-weight:800;font-size:14px;color:#000}
+#installPill .x{width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.15);font-size:13px}
+.gender-row{display:flex;gap:10px;margin-bottom:12px}
+.gender-row .opt{flex:1;justify-content:center;margin:0;font-weight:700}
+.mini-logo{width:44px;height:44px;border-radius:13px;border:1.5px solid var(--gold);object-fit:cover}
+.user-txt span{font-size:12px;color:#94a3b8;display:block}.user-txt h3{font-size:16px;font-weight:800}
+.badge-vip{border:1px solid var(--gold);color:var(--gold);padding:6px 12px;border-radius:12px;font-size:12px;font-weight:700}
+.view{display:none;padding-bottom:110px;animation:fi .3s}.view.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.mini-dash{margin:4px 20px 18px;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:22px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.mini-dash h4{font-size:14px;color:#e2e8f0}.pkg-title{font-size:19px;font-weight:900;color:var(--gold);margin:2px 0}.mini-dash p{font-size:12px;color:#94a3b8}
+.mini-ring{width:62px;height:62px;border-radius:50%;background:conic-gradient(var(--gold) var(--p,0%),rgba(255,255,255,.1) 0);display:flex;align-items:center;justify-content:center;position:relative}
+.mini-ring::before{content:'';position:absolute;inset:6px;background:#0d1021;border-radius:50%}.mini-ring span{position:relative;font-size:13px;font-weight:800}
+.net-switcher{display:flex;gap:10px;margin:0 20px 18px;background:rgba(255,255,255,.03);padding:6px;border-radius:20px;border:1px solid var(--border)}
+.net-btn{flex:1;padding:11px 4px;font-size:14px;border:none;border-radius:15px;background:none;color:#94a3b8;font-size:15px;font-weight:800;cursor:pointer;transition:.3s}
+.net-btn.active.we{background:linear-gradient(135deg,var(--we),var(--we2));color:#fff}
+.net-btn.active.etis{background:linear-gradient(135deg,#00a651,#6cc24a);color:#fff}
+.etis-style{background:linear-gradient(160deg,rgba(0,166,81,.32),rgba(15,23,42,.95))}
+.etis-style .btn-sub{background:linear-gradient(135deg,#00a651,#6cc24a)}
+.net-btn.active.voda{background:linear-gradient(135deg,var(--voda),var(--voda2));color:#fff}
+.slider-header{display:flex;justify-content:space-between;align-items:center;padding:0 22px;margin-bottom:10px}
+.slider-header h2{font-size:18px;font-weight:800}.slider-header span{font-size:12px;color:#94a3b8}
+.pkg-carousel{display:flex;gap:16px;overflow-x:auto;padding:8px 22px 22px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pkg-carousel::-webkit-scrollbar{display:none}
+.pkg-card{min-width:82%;max-width:310px;scroll-snap-align:center;border-radius:28px;padding:24px 20px;border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;justify-content:space-between}
+.we-style{background:linear-gradient(160deg,rgba(107,44,145,.45),rgba(15,23,42,.95))}
+.voda-style{background:linear-gradient(160deg,rgba(230,0,0,.3),rgba(15,23,42,.95))}
+.card-tag{display:inline-block;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)}
+.big-gb{font-size:64px;font-weight:900;line-height:1.1;margin:12px 0 4px}.big-gb small{font-size:22px}
+.pkg-features{margin:12px 0 18px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+.pkg-features div{font-size:14px;color:#cbd5e1;margin-bottom:7px}
+.pkg-footer{display:flex;align-items:center;justify-content:space-between}
+.pkg-price{font-size:26px;font-weight:900;color:var(--gold)}.pkg-price span{font-size:12px;color:#94a3b8;font-weight:400;display:block}
+.btn-sub{padding:12px 22px;border-radius:15px;border:none;font-size:15px;font-weight:800;color:#fff;cursor:pointer}
+.we-style .btn-sub{background:linear-gradient(135deg,var(--we),var(--we2))}.voda-style .btn-sub{background:linear-gradient(135deg,var(--voda),var(--voda2))}
+.gauge-card{margin:8px 20px 18px;padding:26px 20px;background:var(--card);border:1px solid var(--border);border-radius:28px;text-align:center}
+.circle-wrap{width:200px;height:200px;margin:14px auto;position:relative;display:flex;align-items:center;justify-content:center}
+.circle-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.circle-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:14}
+.circle-bar{fill:none;stroke:url(#grad);stroke-width:14;stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:565;transition:stroke-dashoffset 1s}
+.circle-inner{position:absolute}.rem-gb{font-size:40px;font-weight:900;line-height:1}.rem-lbl{font-size:13px;color:#94a3b8}.total-lbl{font-size:12px;color:var(--gold);font-weight:700}
+.usage-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.u-box{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:16px;padding:12px}.u-box span{font-size:12px;color:#94a3b8}.u-box h4{font-size:17px;margin-top:4px}
+.sim-box{margin:0 20px;padding:16px;border-radius:20px;background:rgba(245,158,11,.08);border:1px dashed rgba(245,158,11,.4)}
+.sim-box label{font-size:13px;color:var(--gold);font-weight:700;display:block;margin-bottom:8px}.sim-box input{width:100%;accent-color:var(--gold)}
+.prof-box{margin:10px 20px;padding:20px;border-radius:22px;background:var(--card);border:1px solid var(--border)}
+.wa-card{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:16px;margin-bottom:10px;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.3);color:#fff;text-decoration:none}
+.wa-card strong{display:block;font-size:15px}.wa-card span{font-size:13px;color:#4ade80}
+.floating-nav{position:fixed;bottom:16px;left:20px;right:20px;max-width:420px;margin:0 auto;background:rgba(15,23,42,.92);border:1px solid var(--border);border-radius:24px;padding:8px;display:flex;z-index:99}
+.nav-btn{flex:1;padding:9px 0;border:none;background:none;color:#64748b;font-size:12px;font-weight:700;border-radius:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-btn i{font-style:normal;font-size:20px}.nav-btn.active{background:rgba(255,255,255,.08);color:var(--gold)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal-box{width:100%;max-width:370px;max-height:92vh;overflow:auto;background:#0f172a;border:1px solid var(--border);border-radius:26px;padding:22px;text-align:center}
+.opt{display:flex;align-items:center;gap:10px;text-align:right;padding:12px;border:1px solid var(--border);border-radius:14px;margin-bottom:8px;cursor:pointer;font-size:14px}
+.opt.sel{border-color:var(--gold);background:rgba(245,158,11,.1)}
+.pay-info{font-size:13px;color:#cbd5e1;background:rgba(0,0,0,.3);border-radius:12px;padding:10px;margin:8px 0;text-align:right}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:8px 20px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--gold)}.stat span{font-size:11px;color:#94a3b8}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--border);font-size:14px}
+.row small{display:block;color:#94a3b8;font-size:12px}
+.row a{background:rgba(37,211,102,.2);color:#4ade80;padding:6px 10px;border-radius:10px;text-decoration:none;font-size:12px;white-space:nowrap}
+
+/* ===== أنيميشن الحجز ===== */
+#bookFx{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.9);backdrop-filter:blur(8px);flex-direction:column;gap:14px;text-align:center;padding:24px;overflow:hidden}
+#bookFx.show{display:flex;animation:fxIn .3s ease}
+@keyframes fxIn{from{opacity:0}to{opacity:1}}
+.fx-spin{width:72px;height:72px;border-radius:50%;border:6px solid rgba(255,255,255,.15);border-top-color:#fbbf24;animation:fxSpin .8s linear infinite}
+@keyframes fxSpin{to{transform:rotate(360deg)}}
+.fx-ok{width:110px;height:110px;display:none}
+.fx-ok circle{fill:none;stroke:#22c55e;stroke-width:6;stroke-dasharray:302;stroke-dashoffset:302;animation:fxDraw .6s ease forwards}
+.fx-ok path{fill:none;stroke:#22c55e;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:fxDraw .4s .55s ease forwards}
+@keyframes fxDraw{to{stroke-dashoffset:0}}
+.fx-done .fx-spin{display:none}.fx-done .fx-ok{display:block;animation:fxPop .5s ease}
+@keyframes fxPop{0%{transform:scale(.5)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+#fxTitle{font-size:22px;font-weight:800;color:#fff}#fxSub{font-size:14px;color:#cbd5e1;max-width:310px;line-height:1.8}
+.fx-conf{position:absolute;top:-10px;width:10px;height:14px;border-radius:2px;opacity:0;animation:fxFall 1.8s ease-out forwards}
+@keyframes fxFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
+.fx-btn{margin-top:6px;padding:13px 30px;border:none;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;display:none;font-family:inherit}
+.fx-act{background:#25d366;color:#fff;animation:fxPulse 1.6s infinite}
+.fx-close{background:#fbbf24;color:#111}
+@keyframes fxPulse{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}50%{box-shadow:0 0 0 12px rgba(37,211,102,0)}}
+.fx-done .fx-close{display:inline-block}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- تسجيل الدخول -->
+<div class="auth-screen" id="authScreen">
+  <img id="authLogo" class="brand-logo" src="" alt="">
+  <div class="brand-title">ABDO NET</div>
+  <div class="brand-sub">WE • VODAFONE • AIR NET</div>
+  <div class="glass-box">
+    <h2>تسجيل حسابك 📱</h2>
+    <p>ادخل اسمك ورقمك لمتابعة وحجز باقتك</p>
+    <div class="inp-wrap"><span>👤</span><input type="text" id="inpName" placeholder="الاسم بالكامل"></div>
+    <div class="inp-wrap"><span>📞</span><input type="tel" id="inpPhone" placeholder="رقم الموبايل (11 رقم)" maxlength="11" inputmode="numeric"></div>
+    <div style="text-align:right;font-size:13px;color:#cbd5e1;margin-bottom:8px">اختار إنت راجل ولا ست:</div>
+    <div class="gender-row">
+      <div class="opt" id="gM" onclick="pickLoginGender('m')">👨 راجل</div>
+      <div class="opt" id="gF" onclick="pickLoginGender('f')">👩 ست</div>
+    </div>
+    <button class="btn-gold" onclick="loginUser()">دخول للتطبيق 🚀</button>
+  </div>
+</div>
+
+<div class="top-bar">
+  <div class="user-info">
+    <div class="av-wrap" onclick="openAvatarModal()" title="غيّر الصورة"><div class="av-box" id="topAvatar"></div><div class="av-cam">📷</div></div>
+    <div class="user-txt"><span>أهلاً بيك يا</span><h3 id="uiName">عميلنا العزيز</h3></div>
+  </div>
+  <div class="badge-vip" id="uiPhone">01000000000</div>
+</div>
+
+<!-- الرئيسية -->
+<div class="view active" id="viewHome">
+  <div class="mini-dash" onclick="switchView('viewUsage', navBtn(1))">
+    <div>
+      <h4>الباقة الحالية</h4>
+      <div class="pkg-title" id="miniPkgName">لم يتم حجز باقة</div>
+      <p id="miniPkgSub">اضغط لمتابعة استهلاكك 👈</p>
+    </div>
+    <div class="mini-ring" id="miniRing" style="--p:0%"><span id="miniPercent">0%</span></div>
+  </div>
+  <div class="net-switcher">
+    <button class="net-btn active we" id="btnWe" onclick="selectNetwork('WE')">WE</button>
+    <button class="net-btn voda" id="btnVoda" onclick="selectNetwork('VODAFONE')">فودافون</button>
+    <button class="net-btn etis" id="btnEtis" onclick="selectNetwork('ETISALAT')">اتصالات</button>
+  </div>
+  <div class="slider-header"><h2 id="sliderTitle">باقات WE</h2><span>اسحب ↔️</span></div>
+  <div class="pkg-carousel" id="pkgCarousel"></div>
+</div>
+
+<!-- الاستهلاك -->
+<div class="view" id="viewUsage">
+  <div class="gauge-card">
+    <h3 id="uNetTitle" style="color:var(--gold);font-size:20px">لا توجد باقة نشطة</h3>
+    <p id="uDateSub" style="font-size:12px;color:#94a3b8">هتظهر بعد موافقة الإدارة على طلبك</p>
+    <div class="circle-wrap">
+      <svg viewBox="0 0 200 200">
+        <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+        <circle class="circle-bg" cx="100" cy="100" r="90"/><circle class="circle-bar" id="gaugeBar" cx="100" cy="100" r="90"/>
+      </svg>
+      <div class="circle-inner"><div class="rem-gb" id="uRemGB">0</div><div class="rem-lbl">جيجا متبقية</div><div class="total-lbl" id="uTotalGB">من أصل 0 GB</div></div>
+    </div>
+    <div class="usage-grid">
+      <div class="u-box"><span>المستهلك</span><h4 id="uUsedGB" style="color:#f43f5e">0 GB</h4></div>
+      <div class="u-box"><span>الدقائق</span><h4 id="uMins" style="color:#38bdf8;font-size:14px">--</h4></div>
+      <div class="u-box"><span>ميعاد التجديد</span><h4 id="uRenew">يوم 1 في الشهر</h4></div>
+      <div class="u-box"><span>متبقي على التجديد</span><h4 id="uDaysLeft" style="color:var(--gold)">-- يوم</h4></div>
+    </div>
+  </div>
+  <div class="sim-box" id="simBox" style="display:none">
+    <label>🎛️ حرك الشريط لمعاينة استهلاكك:</label>
+    <input type="range" id="usageSlider" min="0" max="100" value="25" oninput="updateUsagePercent(this.value)">
+  </div>
+</div>
+
+<!-- حسابي -->
+<div class="view" id="viewProfile">
+  <div class="prof-box">
+    <h3 style="margin-bottom:14px">👤 بيانات الحساب</h3>
+    <div class="row"><span>الاسم</span><b id="profName">--</b></div>
+    <div class="row" style="border-bottom:none"><span>رقم التليفون</span><b id="profPhone" dir="ltr">--</b></div>
+  </div>
+  <div class="prof-box">
+    <h3 style="margin-bottom:14px">📞 تواصل مباشر</h3>
+    <a class="wa-card" href="https://wa.me/201558342974" target="_blank"><div><strong>واتساب الحجز الرئيسي</strong><span>01558342974</span></div><div style="font-size:24px">💬</div></a>
+    <a class="wa-card" href="https://wa.me/201507813204" target="_blank"><div><strong>واتساب الدعم الفني</strong><span>01507813204</span></div><div style="font-size:24px">💬</div></a>
+    <p style="font-size:13px;color:#94a3b8;text-align:center;margin-top:8px">⚡ التفعيل يوم 1 (اتصالات يوم 15) • متوفر نت هوائي</p>
+  </div>
+  <div class="prof-box" id="adminEntry" style="display:none">
+    <button class="btn-gold" onclick="openAdminLogin()">🔐 لوحة الإدارة</button>
+  </div>
+  <div class="prof-box">
+    <button class="btn-gold" style="background:#ef4444;color:#fff" onclick="logoutUser()">تسجيل الخروج 🚪</button>
+  </div>
+</div>
+
+<!-- لوحة الإدارة (مخفية) -->
+<div class="view" id="viewAdmin">
+  <div class="prof-box" id="dbWarn" style="display:none;color:#fbbf24;font-size:13px;line-height:1.7">⚠️ التخزين حالياً على الجهاز ده بس، فمش هتشوف حجوزات وأرقام العملاء من أجهزتهم. فعّل <b>DB_URL</b> (Firebase) عشان الصفحة دي تستقبل كل الحجوزات من كل العملاء وتظهر للمديرين الاتنين.</div>
+  <div class="stats">
+    <div class="stat"><b id="stCust">0</b><span>العملاء</span></div>
+    <div class="stat"><b id="stBook">0</b><span>الحجوزات</span></div>
+    <div class="stat"><b id="stDep">0</b><span>عربون مؤكد (ج)</span></div>
+  </div>
+  <div class="prof-box"><h3 style="margin-bottom:6px">👥 العملاء</h3><div id="custList"></div></div>
+  <div class="prof-box"><h3 style="margin-bottom:6px">📋 الحجوزات</h3><div id="bookList"></div>
+    <button class="btn-line" onclick="loadAdmin()">🔄 تحديث</button></div>
+</div>
+
+<!-- نافذة الحجز -->
+<div class="modal-bg" id="orderModal">
+  <div class="modal-box">
+    <h3 id="mTitle" style="font-size:21px;color:var(--gold)">حجز باقة</h3>
+    <p id="mDesc" style="color:#cbd5e1;margin:8px 0 14px;font-size:14px"></p>
+    <div style="text-align:right;font-size:13px;color:var(--gold);font-weight:700;margin-bottom:6px">📲 التفعيل على أنهي رقم؟</div>
+    <div class="opt sel" id="optMy" onclick="setTarget(true)">📱 التفعيل على رقمي <b id="myNumTxt" style="margin-right:auto;color:var(--gold);direction:ltr"></b></div>
+    <div class="opt" id="optOther" onclick="setTarget(false)">👥 التفعيل على رقم آخر</div>
+    <div id="otherBox" style="display:none">
+      <div class="inp-wrap"><span>📞</span><input type="tel" id="otherNum" maxlength="11" inputmode="numeric" placeholder="اكتب الرقم الآخر (01xxxxxxxxx)"></div>
+    </div>
+    <div class="opt sel" id="optDep" onclick="setPayMode(true)">💳 حجز مع دفع عربون</div>
+    <div class="opt" id="optNo" onclick="setPayMode(false)">🕒 حجز بدون عربون (الدفع بعد التفعيل)</div>
+    <div class="pay-info" id="chanceBox" style="text-align:center"></div>
+    <div id="depBox">
+      <div class="inp-wrap"><span>💰</span><input type="number" id="depAmount" value="50" min="1" inputmode="numeric" placeholder="مبلغ العربون بالجنيه"></div>
+      <div class="pay-info">حوّل العربون على فودافون كاش / انستا باي على الرقم:<br><b style="color:var(--gold)" id="payNum"></b><br></div>
+      <label class="opt" for="proofFile" style="justify-content:center;color:var(--gold)">📸 ارفع صورة التحويل (إجباري)</label>
+      <input type="file" id="proofFile" accept="image/*" style="display:none" onchange="previewProof(this)">
+      <img id="proofPrev" alt="" style="display:none;max-width:100%;max-height:170px;border-radius:12px;margin-bottom:8px">
+    </div>
+    <button class="btn-gold" onclick="confirmBooking()">تأكيد الحجز وإرسال الطلب 💬</button>
+    <button onclick="closeModal('orderModal')" style="background:none;border:none;color:#94a3b8;margin-top:12px;cursor:pointer">إلغاء</button>
+  </div>
+</div>
+
+<!-- نافذة كود الإدارة -->
+<div class="modal-bg" id="adminModal">
+  <div class="modal-box">
+    <h3 style="color:var(--gold);margin-bottom:12px">🔐 الكود السري</h3>
+    <div class="inp-wrap"><input type="password" id="adminCode" placeholder="اكتب الكود" inputmode="numeric"></div>
+    <button class="btn-gold" onclick="checkAdmin()">دخول</button>
+    <button onclick="closeModal('adminModal')" style="background:none;border:none;color:#94a3b8;margin-top:12px;cursor:pointer">إلغاء</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="avatarModal">
+  <div class="modal-box">
+    <h3 style="color:var(--gold);margin-bottom:12px">🖼️ صورة حسابك</h3>
+    <div class="av-box" id="avPreview" style="width:96px;height:96px;border-radius:26px;margin:0 auto 14px"></div>
+    <div class="up-btn">📸 تنزيل صورة من جهازك<input type="file" id="avatarFile" accept="image/*" onchange="uploadAvatar(this)"></div>
+    <div id="avMsg" style="font-size:12px;color:#94a3b8;min-height:16px;margin-bottom:4px"></div>
+    <button class="btn-line" id="avRemove" onclick="removeAvatar()">🗑️ إزالة صورتي (ارجع للأنيميشن)</button>
+    <button onclick="closeModal('avatarModal')" style="background:none;border:none;color:#94a3b8;margin-top:12px;cursor:pointer">تمام</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="imgModal" onclick="closeModal('imgModal')"><img id="proofFull" alt="" style="max-width:100%;max-height:90vh;border-radius:14px"></div>
+
+
+<div id="bookFx">
+  <div class="fx-spin"></div>
+  <svg class="fx-ok" viewBox="0 0 110 110"><circle cx="55" cy="55" r="48"/><path d="M32 57 L48 73 L79 40"/></svg>
+  <div id="fxTitle"></div>
+  <div id="fxSub"></div>
+  <button class="fx-btn fx-act" id="fxAct" onclick="fxAction()"></button>
+  <button class="fx-btn fx-close" onclick="closeFx()">تمام</button>
+</div>
+<div id="installPill"><button onclick="installApp()">📲 نزّل التطبيق</button><button class="x" onclick="dismissInstall()" aria-label="إغلاق">✕</button></div>
+<div class="modal-bg" id="iosModal" onclick="closeModal('iosModal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 style="color:var(--gold);margin-bottom:12px">📲 تنزيل على الآيفون</h3>
+    <div class="pay-info">1) افتح الصفحة من متصفح <b>Safari</b><br>2) اضغط زر المشاركة <b>⬆️</b> تحت<br>3) اختار <b>"إضافة إلى الشاشة الرئيسية"</b><br>4) اضغط <b>إضافة</b></div>
+    <button class="btn-gold" onclick="closeModal('iosModal')">تمام</button>
+  </div>
+</div>
+<nav class="floating-nav" id="nav">
+  <button class="nav-btn active" onclick="switchView('viewHome',this)"><i>📦</i><span>الباقات</span></button>
+  <button class="nav-btn" onclick="switchView('viewUsage',this)"><i>📊</i><span>استهلاكي</span></button>
+  <button class="nav-btn" onclick="switchView('viewProfile',this)"><i>👤</i><span>حسابي</span></button>
+</nav>
+
+<script>
+// ================= إعدادات =================
+const LOGO_URL = "data:image/jpeg;base64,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";
+const WA_NUMBER = "201558342974";           // رقم استقبال رسائل الحجز
+const PAY_NUMBER = "01105783530";           // رقم استلام العربون
+const ADMIN_PHONES = ["01558342974","01507813204"]; // الأرقام الوحيدة المسموح لها بالإدارة
+const ADMIN_CODE = "2010";
+// لحفظ العملاء والحجوزات على سيرفر (يظهروا لك من أي جهاز): حط رابط Firebase Realtime Database هنا
+// مثال: "https://your-project-default-rtdb.firebaseio.com"
+const DB_URL = "";
+// ============================================
+document.getElementById('authLogo').src = LOGO_URL;
+document.getElementById('payNum').textContent = PAY_NUMBER;
+
+const PACKAGES = {
+  WE: [
+    {gb:15,min:"1500 دقيقة",price:240},{gb:20,min:"1500 دقيقة",price:290},{gb:30,min:"1500 دقيقة",price:370},
+    {gb:40,min:"2000 دقيقة",price:450},{gb:50,min:"2000 دقيقة",price:530},{gb:60,min:"2000 دقيقة",price:610}],
+  VODAFONE: [
+    {gb:15,min:"1500 دقيقة لكل الشبكات",price:null},{gb:20,min:"1500 دقيقة لكل الشبكات",price:null},
+    {gb:25,min:"1500 دقيقة لكل الشبكات",price:null},{gb:30,min:"2000 دقيقة لكل الشبكات",price:null}],
+  ETISALAT: [
+    {gb:15,min:"1500 دقيقة لكل الشبكات",price:null},{gb:25,min:"1500 دقيقة لكل الشبكات",price:null},
+    {gb:35,min:"2000 دقيقة لكل الشبكات",price:null},{gb:50,min:"2000 دقيقة لكل الشبكات",price:null}]
+};
+const NETS={
+  WE:{t:'باقات WE',c:'#6b2c91',cls:'we-style',tag:'WE SUPER',btn:'btnWe',day:1,tax:'شامل بدون ضريبة'},
+  VODAFONE:{t:'باقات فودافون',c:'#e60000',cls:'voda-style',tag:'VODAFONE FLEX',btn:'btnVoda',day:1,tax:'شامل بدون ضريبة'},
+  ETISALAT:{t:'باقات اتصالات',c:'#00a651',cls:'etis-style',tag:'ETISALAT',btn:'btnEtis',day:15,tax:'عليها ضريبة الشركة 12.5% (من الشركة مش من عندنا)'}
+};
+let currentNet='WE', selectedPkg=null, withDeposit=true, isAdmin=false;
+const $ = id => document.getElementById(id);
+const navBtn = i => document.querySelectorAll('.nav-btn')[i];
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getUser = () => JSON.parse(localStorage.getItem('abdo_user')||'null');
+
+// ===== طبقة التخزين (سيرفر لو DB_URL موجود، وإلا على الجهاز) =====
+async function dbSet(path,key,obj){
+  if(DB_URL){ try{ await fetch(`${DB_URL}/${path}/${key}.json`,{method:'PUT',body:JSON.stringify(obj)}); return; }catch(e){} }
+  const all=JSON.parse(localStorage.getItem('abdo_db_'+path)||'{}'); all[key]=obj; localStorage.setItem('abdo_db_'+path,JSON.stringify(all));
+}
+async function dbGet(path){
+  if(DB_URL){ try{ const r=await fetch(`${DB_URL}/${path}.json`); return (await r.json())||{}; }catch(e){} }
+  return JSON.parse(localStorage.getItem('abdo_db_'+path)||'{}');
+}
+
+// ===== تنزيل التطبيق (PWA) =====
+let deferredPrompt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function showInstall(){ if(!isStandalone()&&!sessionStorage.getItem('abdo_install_dismiss')) $('installPill').style.display='flex'; }
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall();});
+window.addEventListener('appinstalled',()=>{$('installPill').style.display='none';deferredPrompt=null;});
+if(isIOS) showInstall();
+async function installApp(){
+  if(deferredPrompt){ deferredPrompt.prompt(); try{await deferredPrompt.userChoice;}catch(e){} deferredPrompt=null; $('installPill').style.display='none'; }
+  else if(isIOS){ $('iosModal').classList.add('show'); }
+}
+function dismissInstall(){sessionStorage.setItem('abdo_install_dismiss','1');$('installPill').style.display='none';}
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+// ===== الصورة الشخصية =====
+const AV_SKIN='#f2c9a0';
+const AV_MALE=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#1d4ed8"/><circle cx="84" cy="16" r="26" fill="#38bdf8" opacity=".35"/><circle cx="8" cy="92" r="24" fill="#0f172a" opacity=".3"/><g class="av-hand"><rect x="80" y="56" width="10" height="40" rx="5" fill="#334155"/><rect x="80.5" y="52" width="9" height="18" rx="4.5" fill="#f2c9a0"/><circle cx="85" cy="50" r="6.2" fill="#f2c9a0"/></g><path d="M8 100Q10 73 50 73Q90 73 92 100Z" fill="#334155"/><path d="M39 73L50 92L61 73Z" fill="#f8fafc"/><path d="M50 80L46.5 86L50 98L53.5 86Z" fill="#f59e0b"/><rect x="43.5" y="58" width="13" height="18" rx="6" fill="#e2a977"/><g class="av-head"><ellipse cx="27.5" cy="49" rx="4.2" ry="5.6" fill="#f2c9a0"/><ellipse cx="72.5" cy="49" rx="4.2" ry="5.6" fill="#f2c9a0"/><ellipse cx="50" cy="45" rx="22.5" ry="24" fill="#f2c9a0"/><path d="M27 52Q27 74 50 74Q73 74 73 52Q69 64 50 65Q31 64 27 52Z" fill="#2a1a12"/><path d="M26.5 43C23 21 38 13 52 15C68 14 79 25 73.5 43C71 34 66 29.5 58 29C50 33.5 36 31 31 38C29 40 27.5 41.5 26.5 43Z" fill="#2a1a12"/><path d="M33 40Q38 36.5 44 39.5M56 39.5Q62 36.5 67 40" stroke="#2a1a12" stroke-width="2.6" fill="none" stroke-linecap="round" class="av-brow"/><g class="av-eye"><ellipse cx="40.5" cy="47.5" rx="4" ry="4.6" fill="#fff"/><circle cx="41.2" cy="48" r="2.6" fill="#3b2418"/><circle cx="42" cy="46.8" r=".9" fill="#fff"/></g><g class="av-eye"><ellipse cx="59.5" cy="47.5" rx="4" ry="4.6" fill="#fff"/><circle cx="60.2" cy="48" r="2.6" fill="#3b2418"/><circle cx="61" cy="46.8" r=".9" fill="#fff"/></g><path d="M48.5 52Q50 55.5 52.5 53" stroke="#c98f62" stroke-width="1.6" fill="none" stroke-linecap="round"/><path class="av-mouth" d="M40.5 58.5Q50 70 59.5 58.5Q50 61.5 40.5 58.5Z" fill="#fff" stroke="#7c2d12" stroke-width="1.8" stroke-linejoin="round"/></g></svg>`;
+const AV_FEMALE=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#be185d"/><circle cx="84" cy="16" r="26" fill="#fbbf24" opacity=".35"/><circle cx="8" cy="92" r="24" fill="#4c0519" opacity=".3"/><path d="M21 52C14 16 40 8 50 8C60 8 86 16 79 52L86 92C70 101 30 101 14 92Z" fill="#3b1f14"/><g class="av-hand"><rect x="80" y="56" width="10" height="40" rx="5" fill="#ec4899"/><rect x="80.5" y="52" width="9" height="18" rx="4.5" fill="#f2c9a0"/><circle cx="85" cy="50" r="6.2" fill="#f2c9a0"/></g><path d="M8 100Q10 74 50 74Q90 74 92 100Z" fill="#f472b6"/><path d="M36 74Q50 90 64 74Z" fill="#e2a977"/><rect x="43.5" y="58" width="13" height="18" rx="6" fill="#e2a977"/><g class="av-head"><circle cx="29" cy="58" r="2.8" fill="#fbbf24"/><circle cx="71" cy="58" r="2.8" fill="#fbbf24"/><ellipse cx="50" cy="45" rx="21.5" ry="23.5" fill="#f2c9a0"/><path d="M27.5 46C25 21 39 13 52 14.5C68 14 77 26 72.5 46C70.5 35 62 28 50 29.5C40 31 31 37 27.5 46Z" fill="#3b1f14"/><circle cx="64" cy="19" r="4.2" fill="#fde047"/><circle cx="64" cy="14.8" r="3.6" fill="#fb7185"/><circle cx="68.2" cy="19" r="3.6" fill="#fb7185"/><circle cx="64" cy="23.2" r="3.6" fill="#fb7185"/><circle cx="59.8" cy="19" r="3.6" fill="#fb7185"/><circle cx="64" cy="19" r="2.2" fill="#fde047"/><circle cx="35" cy="56" r="4.2" fill="#fb7185" opacity=".4"/><circle cx="65" cy="56" r="4.2" fill="#fb7185" opacity=".4"/><path d="M34 40Q40 36.5 45.5 39.5M54.5 39.5Q60 36.5 66 40" stroke="#3b1f14" stroke-width="2.2" fill="none" stroke-linecap="round" class="av-brow"/><g class="av-eye"><ellipse cx="40.5" cy="47.5" rx="4.2" ry="5" fill="#fff"/><circle cx="41" cy="48" r="3" fill="#5b3a29"/><circle cx="41.9" cy="46.7" r="1" fill="#fff"/><path d="M35.6 45.4Q33.8 44 33.6 42.4M37.5 43.6Q36.6 42 36.8 40.6" stroke="#1b1b1b" stroke-width="1.3" fill="none" stroke-linecap="round"/></g><g class="av-eye"><ellipse cx="59.5" cy="47.5" rx="4.2" ry="5" fill="#fff"/><circle cx="59" cy="48" r="3" fill="#5b3a29"/><circle cx="59.9" cy="46.7" r="1" fill="#fff"/><path d="M64.4 45.4Q66.2 44 66.4 42.4M62.5 43.6Q63.4 42 63.2 40.6" stroke="#1b1b1b" stroke-width="1.3" fill="none" stroke-linecap="round"/></g><path d="M49 52Q50 55 51.5 53.5" stroke="#c98f62" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="av-mouth" d="M42 59Q50 67.5 58 59Q50 62.5 42 59Z" fill="#e11d48" stroke="#e11d48" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
+const avKey=u=>'abdo_avatar_'+u.phone;
+function avatarMarkup(u){
+  const photo=localStorage.getItem(avKey(u));
+  if(photo) return `<img src="${esc(photo)}" alt="">`;
+  if(u.gender==='f') return AV_FEMALE;
+  if(u.gender==='m') return AV_MALE;
+  return `<img src="${esc(LOGO_URL)}" alt="">`;
+}
+function renderAvatar(){
+  const u=getUser(); if(!u)return;
+  const m=avatarMarkup(u);
+  $('topAvatar').innerHTML=m;
+  if($('avPreview')) $('avPreview').innerHTML=m;
+}
+function openAvatarModal(){
+  const u=getUser(); if(!u)return;
+  $('avRemove').style.display=localStorage.getItem(avKey(u))?'block':'none';
+  renderAvatar(); $('avatarModal').classList.add('show');
+}
+async function uploadAvatar(inp){
+  const f=inp.files&&inp.files[0]; if(!f)return; const u=getUser(); if(!u)return;
+  const msg=$('avMsg'); msg.style.color='#94a3b8'; msg.textContent='جاري تجهيز الصورة...';
+  try{
+    let src,w,h;
+    if(window.createImageBitmap){
+      try{ src=await createImageBitmap(f,{imageOrientation:'from-image'}); w=src.width; h=src.height; }catch(e){ src=null; }
+    }
+    if(!src){
+      const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});
+      src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;}); w=src.width; h=src.height;
+    }
+    const S=200, side=Math.min(w,h), sx=(w-side)/2, sy=(h-side)/2;
+    const cv=document.createElement('canvas'); cv.width=cv.height=S;
+    cv.getContext('2d').drawImage(src,sx,sy,side,side,0,0,S,S);
+    localStorage.setItem(avKey(u),cv.toDataURL('image/jpeg',.82));
+    $('avRemove').style.display='block'; renderAvatar();
+    msg.style.color='#22c55e'; msg.textContent='تم تغيير الصورة ✅';
+  }catch(e){
+    msg.style.color='#f87171'; msg.textContent='الصورة مش مقروءة، جرب صورة JPG أو PNG تانية';
+  }
+  inp.value='';
+}
+function removeAvatar(){
+  const u=getUser(); if(!u)return; $('avMsg').textContent='';
+  localStorage.removeItem(avKey(u)); $('avRemove').style.display='none'; renderAvatar();
+}
+let loginGender=null;
+function pickLoginGender(g){loginGender=g;$('gM').classList.toggle('sel',g==='m');$('gF').classList.toggle('sel',g==='f');}
+
+// ===== الدخول =====
+async function loginUser(){
+  const name=$('inpName').value.trim(), phone=$('inpPhone').value.trim();
+  if(!name||!/^01[0125]\d{8}$/.test(phone)){alert("اكتب اسمك ورقم موبايل صحيح (11 رقم يبدأ بـ 01)");return;}
+  if(!loginGender){alert("اختار إنت راجل ولا ست");return;}
+  localStorage.setItem('abdo_user',JSON.stringify({name,phone,gender:loginGender}));
+  // أرقام المديرين متتسجلش في العملاء، وأي رقم جديد غيرهم بيتسجل مرة واحدة
+  if(!ADMIN_PHONES.includes(phone)){
+    const existing=await dbGet('customers');
+    if(!existing[phone]) await dbSet('customers',phone,{name,phone,joined:new Date().toLocaleString('ar-EG')});
+  }
+  initApp();
+}
+function logoutUser(){localStorage.removeItem('abdo_user');localStorage.removeItem('abdo_pkg');location.reload();}
+
+function initApp(){
+  const u=getUser(); if(!u)return;
+  $('authScreen').classList.add('hide');
+  $('uiName').textContent=u.name; $('uiPhone').textContent=u.phone; renderAvatar();
+  $('profName').textContent=u.name; $('profPhone').textContent=u.phone;
+  // زر الإدارة يظهر فقط لأرقام التواصل المسجلة
+  if(ADMIN_PHONES.includes(u.phone)){ $('adminEntry').style.display='block'; $('uiPhone').textContent='👑 مدير'; $('miniPkgName').textContent='حساب مدير'; $('miniPkgSub').textContent='ادخل لوحة الإدارة من حسابي'; }
+  renderCarousel(); loadActivePackage(); syncStatus();
+}
+
+// ===== الباقات =====
+function selectNetwork(net){
+  currentNet=net;
+  for(const k in NETS) $(NETS[k].btn).classList.toggle('active',k===net);
+  $('sliderTitle').textContent=NETS[net].t;
+  document.documentElement.style.setProperty('--active',NETS[net].c);
+  renderCarousel();
+}
+function renderCarousel(){
+  const box=$('pkgCarousel'); box.innerHTML=''; const n=NETS[currentNet];
+  PACKAGES[currentNet].forEach((p,i)=>{
+    const c=document.createElement('div'); c.className='pkg-card '+n.cls;
+    c.innerHTML=`<div><span class="card-tag">${n.tag}</span>
+      <div class="big-gb">${p.gb} <small>GB</small></div>
+      <div class="pkg-features"><div>📞 ${p.min}</div><div>⚡ تفعيل يوم ${n.day} في الشهر</div><div>🛡️ الدفع بعد التفعيل والتأكد</div><div>📡 ${n.tax}</div></div></div>
+      <div class="pkg-footer"><div class="pkg-price">${p.price?p.price+' ج.م':'السعر قريبًا'}<span>${p.price?'شهرياً':'لسه هيتحدد'}</span></div>
+      <button class="btn-sub" onclick="openBooking('${currentNet}',${i})">احجز الآن</button></div>`;
+    box.appendChild(c);
+  });
+}
+
+// ===== الحجز =====
+const CHANCE_DEPOSIT=100, CHANCE_NO_DEPOSIT=30; // نسبة تأكيد الحجز % (عدّلها من هنا)
+function setPayMode(v){withDeposit=v;
+  const ch=$('chanceBox'); if(ch){const c=v?CHANCE_DEPOSIT:CHANCE_NO_DEPOSIT;
+    ch.innerHTML=`نسبة تأكيد الحجز: <b style="color:${v?'#22c55e':'#f59e0b'};font-size:20px">${c}%</b><br><small style="color:#94a3b8">${v?'العربون بيضمن لك الحجز بالكامل':'من غير عربون الحجز مش مضمون ونسبته قليلة'}</small>`;}
+$('optDep').classList.toggle('sel',v);$('optNo').classList.toggle('sel',!v);$('depBox').style.display=v?'block':'none';}
+let activateMine=true;
+function setTarget(v){activateMine=v;
+  $('optMy').classList.toggle('sel',v);$('optOther').classList.toggle('sel',!v);
+  $('otherBox').style.display=v?'none':'block';
+  if(!v)setTimeout(()=>$('otherNum').focus(),50);}
+function openBooking(net,i){
+  selectedPkg={net,...PACKAGES[net][i]};
+  $('mTitle').textContent=`باقة ${net} ${selectedPkg.gb} GB`;
+  $('mDesc').textContent=`${selectedPkg.min} — ${selectedPkg.price?selectedPkg.price+' جنيه':'السعر عند التفعيل'} — تفعيل يوم ${NETS[net].day}${net==='ETISALAT'?' + ضريبة الشركة 12.5%':''}`;
+  $('proofFile').value=''; $('proofPrev').style.display='none';
+  const _u=getUser(); $('myNumTxt').textContent=_u?_u.phone:''; $('otherNum').value=''; setTarget(true);
+  setPayMode(true); $('orderModal').classList.add('show');
+}
+function closeModal(id){$(id).classList.remove('show');}
+
+function previewProof(inp){
+  const f=inp.files[0]; if(!f)return;
+  const p=$('proofPrev'); p.src=URL.createObjectURL(f); p.style.display='block';
+}
+// تصغير الصورة قبل الإرسال
+function processProof(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(); img.onload=()=>{
+      const m=900, k=Math.min(1,m/Math.max(img.width,img.height));
+      const cv=document.createElement('canvas'); cv.width=Math.round(img.width*k); cv.height=Math.round(img.height*k);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      cv.toBlob(b=>{ if(!b)return rej(); res({dataUrl:cv.toDataURL('image/jpeg',.72),file:new File([b],'transfer.jpg',{type:'image/jpeg'})}); },'image/jpeg',.72);
+    }; img.onerror=rej; img.src=URL.createObjectURL(file);
+  });
+}
+
+let fxActionUrl='';
+function showFx(t,sub){const f=$('bookFx');f.classList.remove('fx-done');f.querySelectorAll('.fx-conf').forEach(e=>e.remove());$('fxAct').style.display='none';$('fxTitle').textContent=t;$('fxSub').textContent=sub;f.classList.add('show');}
+function doneFx(t,sub,act){
+  const f=$('bookFx'); if(!f.classList.contains('show')) showFx(t,sub);
+  f.classList.add('fx-done'); $('fxTitle').textContent=t; $('fxSub').textContent=sub;
+  const a=$('fxAct'); if(act){a.textContent=act.label;fxActionUrl=act.url;a.style.display='inline-block';} else a.style.display='none';
+  const cols=['#fbbf24','#22c55e','#38bdf8','#f472b6','#a78bfa'];
+  for(let i=0;i<40;i++){const c=document.createElement('i');c.className='fx-conf';c.style.left=Math.random()*100+'%';c.style.background=cols[i%5];c.style.animationDelay=(Math.random()*.6)+'s';c.style.animationDuration=(1.4+Math.random()*1.2)+'s';f.appendChild(c);}
+  if(navigator.vibrate)navigator.vibrate([60,40,60]);
+}
+function fxAction(){
+  window.open(fxActionUrl,'_blank');
+  $('fxTitle').textContent='بانتظار موافقة الإدارة ⏳';
+  $('fxSub').textContent='بعد ما تبعت الصورة، هنراجع التحويل وأول ما نوافق هيجيلك إشعار إن حجزك اتفعل 🎉';
+  $('fxAct').style.display='none';
+}
+function closeFx(){$('bookFx').classList.remove('show');}
+async function confirmBooking(){
+  const u=getUser(); let dep=0, proof=null;
+  // المديرين: مفيش حجز بيتسجل ولا بيتبعت حاجة للإدارة
+  if(ADMIN_PHONES.includes(u.phone)){
+    closeModal('orderModal');
+    alert("ده حساب مدير، الحجز مش بيتسجل ومش بيتبعت للإدارة.");
+    return;
+  }
+  let target=u.phone;
+  if(!activateMine){
+    target=$('otherNum').value.replace(/\D/g,'');
+    if(!/^01[0125][0-9]{8}$/.test(target)){alert("اكتب الرقم الآخر صح (11 رقم يبدأ بـ 01)");return;}
+  }
+  if(withDeposit){
+    dep=parseInt($('depAmount').value); if(!dep||dep<1){alert("اكتب مبلغ العربون");return;}
+    const f=$('proofFile').files[0]; if(!f){alert("ارفع صورة التحويل الأول");return;}
+    try{proof=await processProof(f);}catch(e){alert("الصورة مش مقروءة، جرب صورة تانية");return;}
+  }
+  const id=Date.now()+'_'+u.phone;
+  const booking={id,name:u.name,phone:u.phone,activateOn:target,activateType:activateMine?'mine':'other',net:selectedPkg.net,gb:selectedPkg.gb,min:selectedPkg.min,price:selectedPkg.price||0,deposit:dep,chance:dep?CHANCE_DEPOSIT:CHANCE_NO_DEPOSIT,proof:proof?proof.dataUrl:'',status:'pending',date:new Date().toLocaleString('ar-EG')};
+  const msg=`🔥 طلب حجز جديد (في انتظار موافقتك) - ABDO NET\n👤 الاسم: ${u.name}\n📱 رقم العميل: ${u.phone}\n📲 التفعيل على: ${target}${activateMine?' (رقمه)':' (رقم آخر ⚠️)'}\n📦 نوع الباقة: ${selectedPkg.net} - ${selectedPkg.gb} GB (${selectedPkg.min})\n`+
+    (selectedPkg.price?`💰 السعر: ${selectedPkg.price} جنيه\n`:'')+(dep?`✅ العربون: ${dep} جنيه\n📸 صورة التحويل مرفقة\n🎯 نسبة الحجز: ${CHANCE_DEPOSIT}%`:`🕒 بدون عربون - الدفع بعد التفعيل\n🎯 نسبة الحجز: ${CHANCE_NO_DEPOSIT}%`);
+  // لو المتصفح بيدعم: نبعت الصورة مع الرسالة مباشرة
+  let shared=false;
+  if(proof && navigator.canShare && navigator.canShare({files:[proof.file]})){
+    try{ await navigator.share({files:[proof.file],text:msg}); shared=true; }catch(e){}
+  }
+  closeModal('orderModal');
+  showFx('جاري تسجيل حجزك...','استنى لحظة');
+  const t0=Date.now();
+  await dbSet('bookings',id,booking);
+  const w=1300-(Date.now()-t0); if(w>0) await new Promise(r=>setTimeout(r,w));
+  syncStatus();
+  const waUrl=`https://wa.me/${WA_NUMBER}?text=`+encodeURIComponent(msg);
+  if(shared){
+    doneFx('تم تسجيل حجزك 🎉','وصلت صورة التحويل للإدارة، هنراجعها ونوافق على حجزك وهيجيلك إشعار أول ما يتفعل.');
+  } else if(proof){
+    doneFx('تم تسجيل حجزك ✅','خطوة أخيرة: ابعت صورة التحويل للإدارة على الواتساب 📎',{label:'💬 ابعت صورة التحويل على واتساب',url:waUrl});
+  } else {
+    doneFx('تم تسجيل حجزك 🎉','طلبك وصل للإدارة، وهيتفعل بعد ما نراجعه ونوافق عليه. الدفع بعد التفعيل.',{label:'💬 أرسل الطلب على واتساب',url:waUrl});
+  }
+}
+
+// مزامنة حالة طلب العميل: الباقة بتتفعل بس لو الإدارة وافقت
+async function syncStatus(){
+  const u=getUser(); if(!u||ADMIN_PHONES.includes(u.phone))return;
+  const all=Object.values(await dbGet('bookings')).filter(b=>b.phone===u.phone);
+  if(!all.length)return;
+  const last=all[all.length-1];
+  if(last.status==='approved'){
+    const cur=JSON.parse(localStorage.getItem('abdo_pkg')||'null');
+    if(!cur||cur.id!==last.id){
+      const d=new Date().getDate();
+      setTimeout(()=>doneFx('تمت الموافقة على حجزك 🎉',`باقة ${last.net} ${last.gb} GB اتفعلت بنجاح`),400);
+      localStorage.setItem('abdo_pkg',JSON.stringify({id:last.id,net:last.net,gb:last.gb,min:last.min,price:last.price,usedPercent:Math.min(90,Math.max(10,Math.round(d/30*100))),date:new Date().toLocaleDateString('ar-EG')}));
+    }
+    loadActivePackage();
+  } else if(!localStorage.getItem('abdo_pkg')){
+    $('miniPkgName').textContent = last.status==='rejected' ? 'تم رفض الطلب ❌' : 'طلبك قيد المراجعة ⏳';
+    $('miniPkgSub').textContent = `${last.net} ${last.gb} GB`;
+  }
+}
+
+// ===== الاستهلاك =====
+function loadActivePackage(){
+  const p=JSON.parse(localStorage.getItem('abdo_pkg')||'null'); if(!p)return;
+  $('simBox').style.display='block'; $('usageSlider').value=p.usedPercent; renderGauge(p);
+}
+function updateUsagePercent(v){
+  const p=JSON.parse(localStorage.getItem('abdo_pkg')||'null'); if(!p)return;
+  p.usedPercent=parseInt(v); localStorage.setItem('abdo_pkg',JSON.stringify(p)); renderGauge(p);
+}
+function renderGauge(p){
+  const used=(p.gb*p.usedPercent/100).toFixed(1), rem=(p.gb-used).toFixed(1), remP=100-p.usedPercent;
+  $('miniPkgName').textContent=`${p.net} ${p.gb} GB`; $('miniPkgSub').textContent=`متبقي ${rem} جيجا`;
+  $('miniRing').style.setProperty('--p',remP+'%'); $('miniPercent').textContent=remP+'%';
+  $('uNetTitle').textContent=`باقة ${p.net} - ${p.gb} GB`; $('uDateSub').textContent=`تاريخ الحجز: ${p.date}`;
+  $('uRemGB').textContent=rem; $('uTotalGB').textContent=`من أصل ${p.gb} GB`;
+  $('uUsedGB').textContent=`${used} GB (${p.usedPercent}%)`; $('uMins').textContent=p.min;
+  const rd=(NETS[p.net]||{}).day||1;
+  const now=new Date(), nm=new Date(now.getFullYear(),now.getMonth()+(now.getDate()<rd?0:1),rd);
+  const nmTxt=nm.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  $('uRenew').textContent='يوم '+rd+' — '+nmTxt;
+  $('miniPkgSub').textContent='متبقي '+rem+' جيجا • التجديد '+nmTxt;
+  $('uDaysLeft').textContent=Math.ceil((nm-now)/864e5)+' يوم';
+  $('gaugeBar').style.strokeDashoffset=565-(remP/100)*565;
+}
+
+// ===== الإدارة =====
+function openAdminLogin(){
+  const u=getUser(); if(!u||!ADMIN_PHONES.includes(u.phone))return;
+  $('adminCode').value=''; $('adminModal').classList.add('show');
+}
+function checkAdmin(){
+  const u=getUser();
+  if(u && ADMIN_PHONES.includes(u.phone) && $('adminCode').value===ADMIN_CODE){
+    isAdmin=true; closeModal('adminModal');
+    if(!$('adminNavBtn')){
+      const b=document.createElement('button'); b.className='nav-btn'; b.id='adminNavBtn';
+      b.innerHTML='<i>🔐</i><span>الإدارة</span>'; b.onclick=function(){switchView('viewAdmin',this);loadAdmin();};
+      $('nav').appendChild(b);
+    }
+    switchView('viewAdmin',$('adminNavBtn')); loadAdmin();
+  } else alert("الكود غير صحيح");
+}
+function showProof(src){$('proofFull').src=src;$('imgModal').classList.add('show');}
+async function setStatus(id,status){
+  const book=await dbGet('bookings'); const b=book[id]; if(!b)return;
+  b.status=status; await dbSet('bookings',id,b); loadAdmin();
+}
+async function loadAdmin(){
+  if(!isAdmin)return;
+  const [cust,book]=await Promise.all([dbGet('customers'),dbGet('bookings')]);
+  const cs=Object.values(cust).filter(c=>!ADMIN_PHONES.includes(c.phone)), bs=Object.entries(book).filter(([k,b])=>!ADMIN_PHONES.includes(b.phone)).reverse();
+  $('dbWarn').style.display=DB_URL?'none':'block';
+  const pend=bs.filter(([k,b])=>b.status==='pending').length, nb=$('adminNavBtn');
+  if(nb) nb.querySelector('span').textContent='الإدارة'+(pend?` (${pend})`:'');
+  $('stCust').textContent=cs.length; $('stBook').textContent=bs.length;
+  $('stDep').textContent=bs.filter(([k,b])=>b.status==='approved').reduce((s,[k,b])=>s+(+b.deposit||0),0);
+  $('custList').innerHTML=cs.map(c=>`<div class="row"><div>${esc(c.name)}<small>${esc(c.phone)}</small></div><a href="https://wa.me/2${esc(c.phone)}" target="_blank">واتساب</a></div>`).join('')||'<p style="color:#94a3b8;padding:10px">لا يوجد عملاء</p>';
+  const lbl={pending:'⏳ في الانتظار',approved:'✅ تمت الموافقة',rejected:'❌ مرفوض'};
+  $('bookList').innerHTML=bs.map(([k,b])=>`<div class="row" style="flex-wrap:wrap"><div>${esc(b.name)} — ${esc(b.phone)}<small style="color:${b.activateType==='other'?'#fbbf24':'#4ade80'}">📲 التفعيل على: ${esc(b.activateOn||b.phone)}${b.activateType==='other'?' (رقم آخر)':' (رقمه)'}</small><small>${esc(b.net)} ${esc(b.gb)}GB • عربون: ${b.deposit?esc(b.deposit)+' ج':'بدون'} • نسبة الحجز: ${esc(b.chance||(b.deposit?100:30))}% • ${esc(b.date)}</small><small style="color:var(--gold)">${lbl[b.status]||lbl.pending}</small>${(b.proof&&String(b.proof).startsWith('data:image/'))?`<img src="${esc(b.proof)}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px;margin-top:6px;cursor:pointer" onclick="showProof(this.src)">`:''}</div>
+    <div style="display:flex;gap:6px">${b.status==='approved'?'':`<a href="#" onclick="setStatus('${esc(k)}','approved');return false">موافقة</a>`}${b.status==='rejected'?'':`<a href="#" style="background:rgba(239,68,68,.2);color:#f87171" onclick="setStatus('${esc(k)}','rejected');return false">رفض</a>`}<a href="https://wa.me/2${esc(b.phone)}" target="_blank">رد</a></div></div>`).join('')||'<p style="color:#94a3b8;padding:10px">لا توجد حجوزات</p>';
+}
+
+function switchView(id,btn){
+  if(id==='viewAdmin'&&!isAdmin)return;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); $(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+initApp();
+setInterval(()=>{ if(isAdmin&&$('viewAdmin').classList.contains('active')) loadAdmin(); },15000);
+</script>
+</body>
+</html>
